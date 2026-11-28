@@ -6,7 +6,7 @@
 
 将仓库内的 `ZeroPlayerBots` 文件夹复制到游戏目录下的 `Interface/AddOns/`。
 确认插件清单位于 `Interface/AddOns/ZeroPlayerBots/ZeroPlayerBots.toc`，然后在角色选择界面启用插件。
-服务端需要安装 PlayerBots 模块，并提供 `.pb add class` 和 `.pb init`。
+服务端需要安装提供 `.pb add class`、`.pb init` 和 `.pb role set` 的 PlayerBots 模块。
 
 ## 使用
 
@@ -15,5 +15,7 @@
 - 点击职业按钮，召唤对应职业的 BOT（`.pb add class <职业>`）。
 - 选中自己召唤的 BOT，点「初始化选中 BOT」（`.pb init`）。
 - 清除目标后，点「初始化我的所有 BOT」（无目标时执行 `.pb init`）。
+- 选中自己召唤的 BOT，点击「输出」「坦克」或「治疗」。服务器会从该角色支持的专精中随机选一个，
+  重新初始化并更新 BOT 名称。
 
 面板会显示服务器返回的操作结果。BOT 的归属、可召唤条件和初始化规则由服务端判定。

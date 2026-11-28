@@ -7,6 +7,8 @@ local labels = {
     initialize = "Initialize",
     selected = "Selected bot",
     all = "All my bots",
+    role = "Change selected bot's role",
+    roles = { "DPS", "Tank", "Healer" },
     target = "Target: %s",
     noTarget = "Target: none",
     clearTarget = "Clear your target to initialize all your bots.",
@@ -22,6 +24,8 @@ local labels = {
     initialize = "初始化",
     selected = "初始化选中 BOT",
     all = "初始化我的所有 BOT",
+    role = "切换选中 BOT 的角色",
+    roles = { "输出", "坦克", "治疗" },
     target = "当前目标：%s",
     noTarget = "当前目标：无",
     clearTarget = "按 Esc 取消目标后，可初始化所有 BOT。",
@@ -37,6 +41,8 @@ local labels = {
     initialize = "初始化",
     selected = "初始化選取的 BOT",
     all = "初始化我的所有 BOT",
+    role = "切換選取 BOT 的角色",
+    roles = { "輸出", "坦克", "治療" },
     target = "目前目標：%s",
     noTarget = "目前目標：無",
     clearTarget = "按 Esc 取消目標後，即可初始化所有 BOT。",
@@ -64,7 +70,7 @@ local classes = {
 
 local panel = CreateFrame("Frame", "ZeroPlayerBotsPanel", UIParent)
 panel:SetWidth(368)
-panel:SetHeight(362)
+panel:SetHeight(426)
 panel:SetPoint("CENTER")
 panel:SetFrameStrata("DIALOG")
 panel:SetClampedToScreen(true)
@@ -116,7 +122,9 @@ local initialize = AddText("GameFontNormal", 18, -229, 332)
 initialize:SetText(L.initialize)
 local targetText = AddText("GameFontHighlight", 18, -250, 332)
 local hint = AddText("GameFontHighlightSmall", 18, -303, 332)
-local status = AddText("GameFontHighlightSmall", 18, -325, 332)
+local roleTitle = AddText("GameFontNormal", 18, -329, 332)
+roleTitle:SetText(L.role)
+local status = AddText("GameFontHighlightSmall", 18, -391, 332)
 
 local function SendCommand(command)
   status:SetText(L.sent)
@@ -140,26 +148,45 @@ end
 local selected = AddButton(L.selected, 18, -269, 162)
 local all = AddButton(L.all, 188, -269, 162)
 
+local function HasPlayerTarget()
+  return UnitIsPlayer("target") and not UnitIsUnit("player", "target")
+end
+
+local targetButtons = { selected }
+for index, role in ipairs({ "dps", "tank", "healer" }) do
+  local button = AddButton(L.roles[index], 18 + 113 * (index - 1), -349, 106)
+  local command = ".pb role set " .. role
+  button:SetScript("OnClick", function()
+    if HasPlayerTarget() then
+      SendCommand(command)
+    end
+  end)
+  targetButtons[#targetButtons + 1] = button
+end
+
 local function UpdateTarget()
+  local hasPlayerTarget = HasPlayerTarget()
+  for _, button in ipairs(targetButtons) do
+    if hasPlayerTarget then
+      button:Enable()
+    else
+      button:Disable()
+    end
+  end
+
   if UnitExists("target") then
     targetText:SetText(string.format(L.target, UnitName("target") or "?"))
     hint:SetText(L.clearTarget)
-    if UnitIsPlayer("target") and not UnitIsUnit("player", "target") then
-      selected:Enable()
-    else
-      selected:Disable()
-    end
     all:Disable()
   else
     targetText:SetText(L.noTarget)
     hint:SetText(L.selectTarget)
-    selected:Disable()
     all:Enable()
   end
 end
 
 selected:SetScript("OnClick", function()
-  if UnitIsPlayer("target") and not UnitIsUnit("player", "target") then
+  if HasPlayerTarget() then
     SendCommand(".pb init")
   end
 end)
@@ -170,12 +197,13 @@ all:SetScript("OnClick", function()
 end)
 
 panel:RegisterEvent("PLAYER_TARGET_CHANGED")
+panel:RegisterEvent("UNIT_NAME_UPDATE")
 panel:RegisterEvent("CHAT_MSG_SYSTEM")
 panel:SetScript("OnShow", UpdateTarget)
 panel:SetScript("OnEvent", function(self, event, message)
-  if event == "PLAYER_TARGET_CHANGED" then
+  if event == "PLAYER_TARGET_CHANGED" or (event == "UNIT_NAME_UPDATE" and message == "target") then
     UpdateTarget()
-  elseif message and message:find("^PlayerBots: ") then
+  elseif event == "CHAT_MSG_SYSTEM" and message and message:find("^PlayerBots: ") then
     status:SetText(message:sub(#"PlayerBots: " + 1))
   end
 end)

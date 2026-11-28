@@ -1,6 +1,6 @@
 ## Interface: 30300
 ## Title: Zero PlayerBots
-## Notes: Summon and initialize PlayerBots from a panel.
-## Version: 0.1.0
+## Notes: Summon, initialize, and change the role of PlayerBots.
+## Version: 0.2.0
 
 ZeroPlayerBots.lua

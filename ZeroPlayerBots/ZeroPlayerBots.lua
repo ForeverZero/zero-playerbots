@@ -4,6 +4,7 @@ local locale = GetLocale()
 local labels = {
   enUS = {
     add = "Summon a bot",
+    addRole = "Summon by role",
     initialize = "Initialize",
     selected = "Selected bot",
     all = "All my bots",
@@ -21,6 +22,7 @@ local labels = {
   },
   zhCN = {
     add = "召唤 BOT",
+    addRole = "按角色召唤",
     initialize = "初始化",
     selected = "初始化选中 BOT",
     all = "初始化我的所有 BOT",
@@ -38,6 +40,7 @@ local labels = {
   },
   zhTW = {
     add = "召喚 BOT",
+    addRole = "按角色召喚",
     initialize = "初始化",
     selected = "初始化選取的 BOT",
     all = "初始化我的所有 BOT",
@@ -70,7 +73,7 @@ local classes = {
 
 local panel = CreateFrame("Frame", "ZeroPlayerBotsPanel", UIParent)
 panel:SetWidth(368)
-panel:SetHeight(426)
+panel:SetHeight(484)
 panel:SetPoint("CENTER")
 panel:SetFrameStrata("DIALOG")
 panel:SetClampedToScreen(true)
@@ -118,13 +121,15 @@ end)
 
 local summon = AddText("GameFontNormal", 18, -51, 332)
 summon:SetText(L.add)
-local initialize = AddText("GameFontNormal", 18, -229, 332)
+local summonRole = AddText("GameFontNormal", 18, -229, 332)
+summonRole:SetText(L.addRole)
+local initialize = AddText("GameFontNormal", 18, -287, 332)
 initialize:SetText(L.initialize)
-local targetText = AddText("GameFontHighlight", 18, -250, 332)
-local hint = AddText("GameFontHighlightSmall", 18, -303, 332)
-local roleTitle = AddText("GameFontNormal", 18, -329, 332)
+local targetText = AddText("GameFontHighlight", 18, -308, 332)
+local hint = AddText("GameFontHighlightSmall", 18, -361, 332)
+local roleTitle = AddText("GameFontNormal", 18, -387, 332)
 roleTitle:SetText(L.role)
-local status = AddText("GameFontHighlightSmall", 18, -391, 332)
+local status = AddText("GameFontHighlightSmall", 18, -449, 332)
 
 local function SendCommand(command)
   status:SetText(L.sent)
@@ -145,8 +150,8 @@ for index, class in ipairs(classes) do
   end)
 end
 
-local selected = AddButton(L.selected, 18, -269, 162)
-local all = AddButton(L.all, 188, -269, 162)
+local selected = AddButton(L.selected, 18, -327, 162)
+local all = AddButton(L.all, 188, -327, 162)
 
 local function HasPlayerTarget()
   return UnitIsPlayer("target") and not UnitIsUnit("player", "target")
@@ -154,7 +159,14 @@ end
 
 local targetButtons = { selected }
 for index, role in ipairs({ "dps", "tank", "healer" }) do
-  local button = AddButton(L.roles[index], 18 + 113 * (index - 1), -349, 106)
+  local x = 18 + 113 * (index - 1)
+  local summonButton = AddButton(L.roles[index], x, -249, 106)
+  local summonCommand = ".pb add role " .. role
+  summonButton:SetScript("OnClick", function()
+    SendCommand(summonCommand)
+  end)
+
+  local button = AddButton(L.roles[index], x, -407, 106)
   local command = ".pb role set " .. role
   button:SetScript("OnClick", function()
     if HasPlayerTarget() then
